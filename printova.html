@@ -1,0 +1,2322 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRINTOVA – Custom Printed Clothing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --orange: #E8521A;
+  --orange-light: #FF6B35;
+  --orange-dark: #C44010;
+  --black: #0D0D0D;
+  --dark: #1A1A1A;
+  --gray-900: #222222;
+  --gray-800: #2E2E2E;
+  --gray-700: #444444;
+  --gray-500: #888888;
+  --gray-300: #CCCCCC;
+  --gray-200: #E8E8E8;
+  --gray-100: #F5F5F5;
+  --white: #FFFFFF;
+  --font-en: 'Montserrat', sans-serif;
+  --font-ar: 'Cairo', sans-serif;
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+  --shadow-md: 0 8px 32px rgba(0,0,0,0.10);
+  --shadow-lg: 0 20px 60px rgba(0,0,0,0.15);
+  --shadow-orange: 0 8px 32px rgba(232,82,26,0.25);
+  --radius: 12px;
+  --radius-lg: 20px;
+  --transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-ar);
+  background: var(--white);
+  color: var(--gray-900);
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--gray-100); }
+::-webkit-scrollbar-thumb { background: var(--orange); border-radius: 3px; }
+
+/* ─── UTILS ─── */
+.hidden { display: none !important; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px 28px; border: none; border-radius: var(--radius);
+  font-family: var(--font-ar); font-weight: 700; font-size: 15px;
+  cursor: pointer; transition: var(--transition); text-decoration: none;
+  white-space: nowrap; position: relative; overflow: hidden;
+}
+.btn::after {
+  content: ''; position: absolute; inset: 0;
+  background: rgba(255,255,255,0.15); opacity: 0; transition: opacity 0.2s;
+}
+.btn:hover::after { opacity: 1; }
+.btn-primary {
+  background: var(--orange); color: var(--white);
+  box-shadow: var(--shadow-orange);
+}
+.btn-primary:hover { background: var(--orange-light); transform: translateY(-2px); box-shadow: 0 12px 40px rgba(232,82,26,0.35); }
+.btn-secondary {
+  background: var(--gray-100); color: var(--gray-900); border: 2px solid var(--gray-200);
+}
+.btn-secondary:hover { background: var(--gray-200); transform: translateY(-2px); }
+.btn-dark { background: var(--black); color: var(--white); }
+.btn-dark:hover { background: var(--gray-900); transform: translateY(-2px); }
+.btn-outline {
+  background: transparent; color: var(--orange);
+  border: 2px solid var(--orange);
+}
+.btn-outline:hover { background: var(--orange); color: var(--white); }
+.btn-sm { padding: 8px 18px; font-size: 13px; }
+.btn-lg { padding: 16px 40px; font-size: 17px; }
+.btn-full { width: 100%; }
+
+.section-title {
+  font-size: clamp(24px, 4vw, 40px);
+  font-weight: 900;
+  color: var(--black);
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+}
+.section-subtitle {
+  color: var(--gray-500);
+  font-size: 16px;
+  margin-top: 8px;
+  font-weight: 400;
+}
+.section-header { margin-bottom: 48px; }
+
+.tag {
+  display: inline-flex; align-items: center;
+  padding: 4px 12px; border-radius: 100px;
+  font-size: 12px; font-weight: 700; letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.tag-orange { background: rgba(232,82,26,0.1); color: var(--orange); }
+
+/* ─── TOAST ─── */
+#toast {
+  position: fixed; bottom: 30px; right: 30px; z-index: 9999;
+  background: var(--black); color: var(--white);
+  padding: 14px 24px; border-radius: var(--radius);
+  font-size: 14px; font-weight: 600;
+  transform: translateY(100px); opacity: 0;
+  transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+  box-shadow: var(--shadow-lg);
+  display: flex; align-items: center; gap: 10px;
+  max-width: 320px;
+}
+#toast.show { transform: translateY(0); opacity: 1; }
+#toast.success::before { content: '✓'; color: #4CAF50; font-size: 18px; }
+#toast.error::before { content: '✕'; color: var(--orange); font-size: 18px; }
+
+/* ─── LOADER ─── */
+#page-loader {
+  position: fixed; inset: 0; background: var(--white); z-index: 10000;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  transition: opacity 0.5s;
+}
+#page-loader .loader-logo { margin-bottom: 32px; }
+#page-loader .loader-bar {
+  width: 200px; height: 3px; background: var(--gray-200); border-radius: 2px; overflow: hidden;
+}
+#page-loader .loader-bar-inner {
+  height: 100%; width: 0; background: var(--orange);
+  border-radius: 2px; animation: loadBar 1.5s ease forwards;
+}
+@keyframes loadBar { to { width: 100%; } }
+
+/* ─── NAVBAR ─── */
+#navbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  background: rgba(255,255,255,0.95); backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--gray-200);
+  transition: var(--transition);
+}
+#navbar.scrolled { box-shadow: var(--shadow-md); }
+.nav-inner {
+  max-width: 1300px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 24px; height: 72px;
+}
+.nav-logo { display: flex; align-items: center; gap: 12px; text-decoration: none; cursor: pointer; }
+.nav-logo-icon { width: 42px; height: 42px; }
+.nav-logo-text {
+  font-family: var(--font-en); font-weight: 900;
+  font-size: 22px; letter-spacing: 3px; color: var(--black);
+}
+.nav-logo-text span { color: var(--orange); }
+.nav-links {
+  display: flex; align-items: center; gap: 8px; list-style: none;
+}
+.nav-links a {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 8px;
+  font-size: 14px; font-weight: 600;
+  color: var(--gray-700); text-decoration: none;
+  transition: var(--transition); cursor: pointer;
+}
+.nav-links a:hover, .nav-links a.active {
+  color: var(--orange); background: rgba(232,82,26,0.08);
+}
+.nav-actions { display: flex; align-items: center; gap: 12px; }
+.cart-btn {
+  position: relative; background: var(--gray-100);
+  border: none; border-radius: 10px;
+  width: 44px; height: 44px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: var(--transition); color: var(--gray-700); font-size: 18px;
+}
+.cart-btn:hover { background: var(--orange); color: var(--white); }
+.cart-count {
+  position: absolute; top: -4px; right: -4px;
+  background: var(--orange); color: var(--white);
+  font-size: 11px; font-weight: 800;
+  width: 20px; height: 20px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  border: 2px solid var(--white);
+}
+.hamburger {
+  display: none; flex-direction: column; gap: 5px;
+  background: none; border: none; cursor: pointer; padding: 8px;
+}
+.hamburger span {
+  display: block; width: 24px; height: 2px; background: var(--gray-900);
+  border-radius: 2px; transition: var(--transition);
+}
+
+/* ─── MOBILE MENU ─── */
+#mobile-menu {
+  position: fixed; inset: 0; z-index: 999;
+  background: var(--white); padding: 100px 24px 40px;
+  transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+}
+#mobile-menu.open { transform: translateX(0); }
+#mobile-menu ul { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+#mobile-menu a {
+  display: block; padding: 16px 20px; border-radius: var(--radius);
+  font-size: 18px; font-weight: 700; color: var(--gray-900);
+  text-decoration: none; transition: var(--transition); cursor: pointer;
+}
+#mobile-menu a:hover { color: var(--orange); background: var(--gray-100); }
+
+/* ─── PAGES ─── */
+.page { display: none; min-height: 100vh; padding-top: 72px; }
+.page.active { display: block; }
+.container { max-width: 1300px; margin: 0 auto; padding: 0 24px; }
+
+/* ─── HERO ─── */
+#hero-section {
+  min-height: calc(100vh - 72px);
+  display: flex; align-items: center;
+  background: linear-gradient(135deg, var(--gray-100) 0%, var(--white) 60%);
+  position: relative; overflow: hidden;
+}
+.hero-bg-pattern {
+  position: absolute; inset: 0; opacity: 0.03;
+  background-image: repeating-linear-gradient(
+    45deg, var(--black) 0, var(--black) 1px, transparent 0, transparent 50%
+  );
+  background-size: 30px 30px;
+}
+.hero-content {
+  max-width: 1300px; margin: 0 auto; padding: 80px 24px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+  width: 100%;
+}
+.hero-tag { margin-bottom: 20px; }
+.hero-title {
+  font-family: var(--font-en); font-size: clamp(42px, 6vw, 80px);
+  font-weight: 900; line-height: 1.0; letter-spacing: -2px;
+  color: var(--black); margin-bottom: 24px;
+}
+.hero-title .highlight { color: var(--orange); }
+.hero-title .line2 { display: block; }
+.hero-desc {
+  font-size: 17px; color: var(--gray-500); line-height: 1.8;
+  margin-bottom: 40px; max-width: 440px;
+}
+.hero-actions { display: flex; gap: 16px; flex-wrap: wrap; }
+.hero-stats {
+  display: flex; gap: 40px; margin-top: 60px;
+  padding-top: 40px; border-top: 1px solid var(--gray-200);
+}
+.stat-item { display: flex; flex-direction: column; }
+.stat-num {
+  font-family: var(--font-en); font-size: 32px; font-weight: 900;
+  color: var(--black); line-height: 1;
+}
+.stat-num span { color: var(--orange); }
+.stat-label { font-size: 13px; color: var(--gray-500); margin-top: 4px; }
+.hero-visual {
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+}
+.hero-fingerprint-bg {
+  width: min(500px, 90vw); height: min(500px, 90vw);
+  background: radial-gradient(circle, rgba(232,82,26,0.08) 0%, transparent 70%);
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  animation: pulse-ring 3s ease-in-out infinite;
+}
+@keyframes pulse-ring {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+.hero-fp-svg { width: min(320px, 70vw); filter: drop-shadow(0 20px 60px rgba(232,82,26,0.3)); }
+
+/* ─── CATEGORIES ─── */
+#categories-section { padding: 80px 0; background: var(--white); }
+.categories-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 48px;
+}
+.category-card {
+  position: relative; border-radius: var(--radius-lg); overflow: hidden;
+  cursor: pointer; group: true;
+  aspect-ratio: 4/3; background: var(--gray-100);
+  transition: var(--transition);
+}
+.category-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+.category-card img {
+  width: 100%; height: 100%; object-fit: cover;
+  transition: transform 0.5s cubic-bezier(0.4,0,0.2,1);
+}
+.category-card:hover img { transform: scale(1.08); }
+.category-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.75) 0%, transparent 60%);
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 28px;
+}
+.category-name {
+  font-family: var(--font-en); font-size: 22px; font-weight: 900;
+  color: var(--white); letter-spacing: 2px;
+}
+.category-count { font-size: 13px; color: rgba(255,255,255,0.7); margin-top: 4px; }
+.category-arrow {
+  position: absolute; top: 20px; left: 20px;
+  width: 40px; height: 40px; border-radius: 50%;
+  background: rgba(255,255,255,0.15); backdrop-filter: blur(10px);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--white); font-size: 18px;
+  transform: scale(0); transition: var(--transition);
+}
+.category-card:hover .category-arrow { transform: scale(1); }
+
+/* ─── PRODUCTS ─── */
+#products-section { padding: 80px 0; background: var(--gray-100); }
+.products-header {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  margin-bottom: 48px; flex-wrap: gap;
+}
+.filter-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.filter-tab {
+  padding: 8px 18px; border-radius: 100px; border: 2px solid var(--gray-200);
+  background: var(--white); color: var(--gray-700);
+  font-size: 13px; font-weight: 600; cursor: pointer; transition: var(--transition);
+  font-family: var(--font-ar);
+}
+.filter-tab:hover, .filter-tab.active {
+  border-color: var(--orange); background: var(--orange); color: var(--white);
+}
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 24px;
+}
+.product-card {
+  background: var(--white); border-radius: var(--radius-lg);
+  overflow: hidden; transition: var(--transition); cursor: pointer;
+  box-shadow: var(--shadow-sm); position: relative;
+}
+.product-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-lg); }
+.product-img-wrap {
+  position: relative; overflow: hidden; aspect-ratio: 1;
+  background: var(--gray-100);
+}
+.product-img-wrap img {
+  width: 100%; height: 100%; object-fit: cover;
+  transition: transform 0.5s cubic-bezier(0.4,0,0.2,1);
+}
+.product-card:hover .product-img-wrap img { transform: scale(1.08); }
+.product-badge {
+  position: absolute; top: 12px; right: 12px;
+  padding: 4px 10px; border-radius: 6px;
+  font-size: 11px; font-weight: 800; letter-spacing: 1px;
+}
+.badge-new { background: var(--orange); color: var(--white); }
+.badge-sale { background: var(--black); color: var(--white); }
+.product-quick-add {
+  position: absolute; bottom: 16px; left: 16px; right: 16px;
+  background: var(--black); color: var(--white);
+  border: none; border-radius: var(--radius); padding: 12px;
+  font-family: var(--font-ar); font-size: 14px; font-weight: 700;
+  cursor: pointer; transition: var(--transition);
+  transform: translateY(60px); opacity: 0;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.product-card:hover .product-quick-add { transform: translateY(0); opacity: 1; }
+.product-quick-add:hover { background: var(--orange); }
+.product-info { padding: 20px; }
+.product-category {
+  font-size: 11px; color: var(--orange); font-weight: 700;
+  letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 8px;
+}
+.product-name {
+  font-size: 16px; font-weight: 800; color: var(--black);
+  margin-bottom: 12px; line-height: 1.3;
+}
+.product-price-row { display: flex; align-items: center; justify-content: space-between; }
+.product-price {
+  font-family: var(--font-en); font-size: 20px; font-weight: 900;
+  color: var(--orange);
+}
+.product-price .currency { font-size: 13px; font-weight: 600; margin-left: 2px; }
+.product-rating {
+  display: flex; gap: 2px; color: #FFB800; font-size: 13px;
+}
+.wish-btn {
+  position: absolute; top: 12px; left: 12px;
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--white); border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; transition: var(--transition);
+  box-shadow: var(--shadow-sm);
+}
+.wish-btn:hover { background: var(--orange); color: var(--white); }
+
+/* ─── PRODUCT DETAIL ─── */
+#product-detail-page { padding-top: 72px; }
+.product-detail {
+  max-width: 1300px; margin: 0 auto; padding: 60px 24px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start;
+}
+.product-detail-gallery {}
+.main-img {
+  width: 100%; aspect-ratio: 1; object-fit: cover;
+  border-radius: var(--radius-lg); background: var(--gray-100);
+}
+.thumb-row { display: flex; gap: 12px; margin-top: 16px; }
+.thumb {
+  width: 80px; height: 80px; border-radius: 10px; object-fit: cover;
+  cursor: pointer; border: 2px solid transparent; transition: var(--transition);
+  background: var(--gray-100);
+}
+.thumb.active { border-color: var(--orange); }
+.product-detail-info {}
+.detail-breadcrumb {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; color: var(--gray-500); margin-bottom: 16px;
+}
+.detail-breadcrumb span { cursor: pointer; }
+.detail-breadcrumb span:hover { color: var(--orange); }
+.detail-name { font-size: clamp(24px, 3vw, 36px); font-weight: 900; color: var(--black); line-height: 1.2; margin-bottom: 16px; }
+.detail-rating { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
+.detail-rating .stars { color: #FFB800; font-size: 16px; }
+.detail-rating .count { font-size: 14px; color: var(--gray-500); }
+.detail-price {
+  font-family: var(--font-en); font-size: 42px; font-weight: 900;
+  color: var(--orange); margin-bottom: 24px;
+}
+.detail-price small { font-size: 18px; font-weight: 600; color: var(--gray-500); }
+.detail-desc { font-size: 15px; color: var(--gray-700); line-height: 1.8; margin-bottom: 32px; }
+.detail-options { margin-bottom: 24px; }
+.option-label { font-size: 13px; font-weight: 700; color: var(--gray-700); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+.size-options { display: flex; gap: 10px; flex-wrap: wrap; }
+.size-btn {
+  width: 46px; height: 46px; border-radius: 8px;
+  border: 2px solid var(--gray-200); background: var(--white);
+  font-family: var(--font-en); font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: var(--transition); color: var(--gray-700);
+}
+.size-btn:hover, .size-btn.active { border-color: var(--orange); background: var(--orange); color: var(--white); }
+.color-options { display: flex; gap: 10px; }
+.color-btn {
+  width: 36px; height: 36px; border-radius: 50%; cursor: pointer;
+  border: 3px solid transparent; transition: var(--transition);
+}
+.color-btn.active { border-color: var(--orange); transform: scale(1.15); }
+.qty-row { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
+.qty-control { display: flex; align-items: center; gap: 0; border: 2px solid var(--gray-200); border-radius: var(--radius); overflow: hidden; }
+.qty-btn {
+  width: 44px; height: 44px; border: none; background: var(--gray-100);
+  font-size: 18px; cursor: pointer; transition: var(--transition); color: var(--gray-700);
+}
+.qty-btn:hover { background: var(--orange); color: var(--white); }
+.qty-num {
+  width: 50px; text-align: center;
+  font-family: var(--font-en); font-size: 16px; font-weight: 700;
+}
+.detail-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.detail-features {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 32px;
+  padding-top: 32px; border-top: 1px solid var(--gray-200);
+}
+.feature-item { display: flex; align-items: center; gap: 12px; }
+.feature-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: rgba(232,82,26,0.1); display: flex; align-items: center;
+  justify-content: center; font-size: 18px; flex-shrink: 0;
+}
+.feature-text { font-size: 13px; font-weight: 600; color: var(--gray-700); }
+
+/* ─── CUSTOM ORDER ─── */
+#custom-section { padding: 80px 0; background: var(--white); }
+.custom-hero {
+  text-align: center; max-width: 640px; margin: 0 auto 64px;
+}
+.custom-form-card {
+  max-width: 800px; margin: 0 auto;
+  background: var(--white); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg); padding: 48px;
+  border: 1px solid var(--gray-200);
+}
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.form-group { display: flex; flex-direction: column; gap: 8px; }
+.form-group.full { grid-column: 1 / -1; }
+.form-label { font-size: 13px; font-weight: 700; color: var(--gray-700); }
+.form-input, .form-select, .form-textarea {
+  padding: 13px 16px; border-radius: var(--radius);
+  border: 2px solid var(--gray-200); background: var(--gray-100);
+  font-family: var(--font-ar); font-size: 15px; color: var(--gray-900);
+  transition: var(--transition); outline: none; width: 100%;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  border-color: var(--orange); background: var(--white);
+  box-shadow: 0 0 0 4px rgba(232,82,26,0.1);
+}
+.form-textarea { min-height: 120px; resize: vertical; }
+.form-select { cursor: pointer; }
+.custom-steps {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px;
+  margin-bottom: 64px;
+}
+.step-card {
+  text-align: center; padding: 32px 24px;
+  background: var(--gray-100); border-radius: var(--radius-lg);
+}
+.step-num {
+  width: 56px; height: 56px; border-radius: 50%;
+  background: var(--orange); color: var(--white);
+  font-family: var(--font-en); font-size: 22px; font-weight: 900;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 20px;
+}
+.step-title { font-size: 17px; font-weight: 800; margin-bottom: 8px; }
+.step-desc { font-size: 14px; color: var(--gray-500); }
+
+/* ─── CART ─── */
+#cart-page { padding-top: 72px; }
+.cart-layout {
+  max-width: 1300px; margin: 0 auto; padding: 60px 24px;
+  display: grid; grid-template-columns: 1fr 380px; gap: 40px; align-items: start;
+}
+.cart-empty {
+  text-align: center; padding: 100px 40px;
+  display: flex; flex-direction: column; align-items: center; gap: 20px;
+}
+.cart-empty-icon { font-size: 80px; opacity: 0.3; }
+.cart-items-list { display: flex; flex-direction: column; gap: 16px; }
+.cart-item {
+  display: flex; gap: 20px; padding: 20px;
+  background: var(--white); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm); border: 1px solid var(--gray-200);
+  align-items: center;
+}
+.cart-item-img {
+  width: 88px; height: 88px; border-radius: 10px;
+  object-fit: cover; background: var(--gray-100); flex-shrink: 0;
+}
+.cart-item-info { flex: 1; }
+.cart-item-name { font-size: 15px; font-weight: 800; margin-bottom: 4px; }
+.cart-item-variant { font-size: 13px; color: var(--gray-500); }
+.cart-item-actions { display: flex; align-items: center; gap: 16px; margin-top: 12px; }
+.cart-item-price {
+  font-family: var(--font-en); font-size: 20px; font-weight: 900; color: var(--orange);
+  text-align: left; white-space: nowrap;
+}
+.remove-btn {
+  background: none; border: none; color: var(--gray-500);
+  cursor: pointer; font-size: 18px; transition: var(--transition);
+  padding: 4px;
+}
+.remove-btn:hover { color: #E53935; }
+.cart-summary {
+  background: var(--white); border-radius: var(--radius-lg);
+  padding: 32px; box-shadow: var(--shadow-md); border: 1px solid var(--gray-200);
+  position: sticky; top: 90px;
+}
+.summary-title { font-size: 20px; font-weight: 900; margin-bottom: 24px; }
+.summary-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 0; border-bottom: 1px solid var(--gray-100);
+  font-size: 15px;
+}
+.summary-row.total {
+  font-weight: 900; font-size: 20px; color: var(--black);
+  border-bottom: none; padding-top: 16px; border-top: 2px solid var(--gray-200);
+}
+.summary-row.total .price { color: var(--orange); font-family: var(--font-en); }
+.payment-methods { margin: 24px 0; }
+.payment-label { font-size: 13px; font-weight: 700; color: var(--gray-700); margin-bottom: 12px; }
+.payment-opts { display: flex; flex-direction: column; gap: 10px; }
+.payment-opt {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px; border-radius: var(--radius);
+  border: 2px solid var(--gray-200); cursor: pointer; transition: var(--transition);
+}
+.payment-opt:hover { border-color: var(--orange); }
+.payment-opt.selected { border-color: var(--orange); background: rgba(232,82,26,0.05); }
+.payment-opt input { accent-color: var(--orange); width: 16px; height: 16px; }
+.payment-opt-icon { font-size: 20px; }
+.payment-opt-name { font-size: 14px; font-weight: 600; }
+.coupon-row { display: flex; gap: 8px; margin-bottom: 16px; }
+.coupon-input {
+  flex: 1; padding: 10px 14px; border-radius: var(--radius);
+  border: 2px solid var(--gray-200); background: var(--gray-100);
+  font-family: var(--font-ar); font-size: 14px; outline: none;
+}
+.coupon-input:focus { border-color: var(--orange); }
+
+/* ─── CHECKOUT FORM ─── */
+.checkout-section { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--gray-200); }
+.checkout-section-title { font-size: 15px; font-weight: 800; margin-bottom: 16px; }
+.checkout-grid { display: flex; flex-direction: column; gap: 12px; }
+
+/* ─── ABOUT / BRAND ─── */
+#about-section { padding: 80px 0; }
+.brand-story {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+}
+.brand-story-img {
+  position: relative; border-radius: var(--radius-lg); overflow: hidden;
+}
+.brand-story-img::before {
+  content: ''; position: absolute; top: -20px; right: -20px;
+  width: 100%; height: 100%; border-radius: var(--radius-lg);
+  background: rgba(232,82,26,0.1); z-index: -1;
+}
+.brand-story-img img {
+  width: 100%; border-radius: var(--radius-lg); display: block;
+}
+.brand-fp-display {
+  width: 100%; aspect-ratio: 1; background: var(--gray-100);
+  border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center;
+  font-size: 150px; position: relative; overflow: hidden;
+}
+.brand-fp-display::after {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(circle at center, rgba(232,82,26,0.15) 0%, transparent 70%);
+}
+.brand-values { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 40px; }
+.value-card {
+  padding: 24px; border-radius: var(--radius);
+  background: var(--gray-100); border-right: 3px solid var(--orange);
+}
+.value-title { font-size: 15px; font-weight: 800; margin-bottom: 6px; }
+.value-desc { font-size: 13px; color: var(--gray-500); }
+
+/* ─── FOOTER ─── */
+footer {
+  background: var(--black); color: var(--white); padding: 80px 0 40px;
+}
+.footer-grid {
+  max-width: 1300px; margin: 0 auto; padding: 0 24px;
+  display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 60px;
+  margin-bottom: 60px;
+}
+.footer-brand-desc { font-size: 14px; color: rgba(255,255,255,0.5); line-height: 1.8; margin-top: 16px; max-width: 280px; }
+.footer-social { display: flex; gap: 12px; margin-top: 24px; }
+.social-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: rgba(255,255,255,0.08); display: flex; align-items: center;
+  justify-content: center; font-size: 16px; cursor: pointer; transition: var(--transition);
+  text-decoration: none; color: var(--white);
+}
+.social-icon:hover { background: var(--orange); }
+.footer-col-title { font-size: 13px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 20px; color: rgba(255,255,255,0.5); }
+.footer-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.footer-links a { font-size: 14px; color: rgba(255,255,255,0.7); text-decoration: none; cursor: pointer; transition: var(--transition); }
+.footer-links a:hover { color: var(--orange); }
+.footer-bottom {
+  max-width: 1300px; margin: 0 auto; padding: 24px 24px 0;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 16px;
+}
+.footer-copy { font-size: 13px; color: rgba(255,255,255,0.4); }
+.footer-logo-text { font-family: var(--font-en); font-weight: 900; font-size: 18px; letter-spacing: 3px; color: var(--white); }
+.footer-logo-text span { color: var(--orange); }
+
+/* ─── ADMIN ─── */
+#admin-login-page { padding-top: 72px; }
+.admin-login-wrap {
+  min-height: calc(100vh - 72px);
+  display: flex; align-items: center; justify-content: center;
+  background: var(--gray-100); padding: 40px 24px;
+}
+.admin-login-card {
+  background: var(--white); border-radius: var(--radius-lg);
+  padding: 56px 48px; max-width: 440px; width: 100%;
+  box-shadow: var(--shadow-lg); border: 1px solid var(--gray-200);
+  text-align: center;
+}
+.admin-login-logo { margin-bottom: 32px; }
+.admin-login-title { font-size: 26px; font-weight: 900; margin-bottom: 8px; }
+.admin-login-subtitle { font-size: 14px; color: var(--gray-500); margin-bottom: 36px; }
+.admin-form { text-align: right; }
+
+#admin-dashboard-page { padding-top: 72px; }
+.admin-layout { display: grid; grid-template-columns: 260px 1fr; min-height: calc(100vh - 72px); }
+.admin-sidebar {
+  background: var(--black); padding: 32px 0;
+  position: sticky; top: 72px; height: calc(100vh - 72px); overflow-y: auto;
+}
+.admin-sidebar-logo {
+  padding: 0 24px 32px; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 24px;
+}
+.admin-nav { list-style: none; }
+.admin-nav li a {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 24px; font-size: 14px; font-weight: 600;
+  color: rgba(255,255,255,0.6); text-decoration: none; cursor: pointer;
+  transition: var(--transition); border-right: 3px solid transparent;
+}
+.admin-nav li a:hover, .admin-nav li a.active {
+  color: var(--white); background: rgba(255,255,255,0.06);
+  border-right-color: var(--orange);
+}
+.admin-nav li a .nav-icon { font-size: 18px; }
+.admin-main { background: var(--gray-100); padding: 40px; overflow-y: auto; }
+.admin-panel { display: none; }
+.admin-panel.active { display: block; }
+.admin-panel-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 32px;
+}
+.admin-panel-title { font-size: 26px; font-weight: 900; }
+.admin-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 32px; }
+.stat-card {
+  background: var(--white); border-radius: var(--radius-lg); padding: 24px;
+  box-shadow: var(--shadow-sm); border: 1px solid var(--gray-200);
+}
+.stat-card-icon { font-size: 32px; margin-bottom: 12px; }
+.stat-card-num {
+  font-family: var(--font-en); font-size: 32px; font-weight: 900; color: var(--black);
+}
+.stat-card-label { font-size: 13px; color: var(--gray-500); margin-top: 4px; }
+.admin-table {
+  width: 100%; border-collapse: collapse;
+  background: var(--white); border-radius: var(--radius-lg);
+  overflow: hidden; box-shadow: var(--shadow-sm);
+}
+.admin-table th {
+  background: var(--gray-100); padding: 14px 20px;
+  text-align: right; font-size: 12px; font-weight: 800;
+  color: var(--gray-500); letter-spacing: 1px; text-transform: uppercase;
+}
+.admin-table td {
+  padding: 16px 20px; border-bottom: 1px solid var(--gray-100);
+  font-size: 14px; color: var(--gray-900);
+}
+.admin-table tr:last-child td { border-bottom: none; }
+.admin-table tr:hover td { background: var(--gray-100); }
+.admin-table img { width: 50px; height: 50px; object-fit: cover; border-radius: 8px; }
+.order-status {
+  display: inline-flex; padding: 4px 12px; border-radius: 100px;
+  font-size: 12px; font-weight: 700;
+}
+.status-pending { background: rgba(255,152,0,0.1); color: #E65100; }
+.status-processing { background: rgba(33,150,243,0.1); color: #1565C0; }
+.status-shipped { background: rgba(156,39,176,0.1); color: #6A1B9A; }
+.status-delivered { background: rgba(76,175,80,0.1); color: #2E7D32; }
+.status-cancelled { background: rgba(244,67,54,0.1); color: #C62828; }
+.admin-card {
+  background: var(--white); border-radius: var(--radius-lg);
+  padding: 32px; box-shadow: var(--shadow-sm); border: 1px solid var(--gray-200);
+}
+.product-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.product-form-grid .form-group.full { grid-column: 1 / -1; }
+
+/* ─── MODAL ─── */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 2000;
+  background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+  opacity: 0; pointer-events: none; transition: opacity 0.3s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--white); border-radius: var(--radius-lg);
+  padding: 40px; max-width: 560px; width: 100%;
+  max-height: 90vh; overflow-y: auto;
+  transform: scale(0.9); transition: transform 0.3s;
+  box-shadow: var(--shadow-lg);
+}
+.modal-overlay.open .modal { transform: scale(1); }
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 28px;
+}
+.modal-title { font-size: 22px; font-weight: 900; }
+.modal-close {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--gray-100); border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; transition: var(--transition); color: var(--gray-700);
+}
+.modal-close:hover { background: var(--orange); color: var(--white); }
+
+/* ─── PROMO BANNER ─── */
+.promo-banner {
+  background: var(--orange); color: var(--white);
+  text-align: center; padding: 12px 24px;
+  font-size: 13px; font-weight: 600; letter-spacing: 0.5px;
+  position: relative; top: 0; z-index: 999;
+}
+.promo-banner strong { font-family: var(--font-en); }
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-in { animation: fadeInUp 0.6s cubic-bezier(0.4,0,0.2,1) forwards; }
+.delay-1 { animation-delay: 0.1s; opacity: 0; }
+.delay-2 { animation-delay: 0.2s; opacity: 0; }
+.delay-3 { animation-delay: 0.3s; opacity: 0; }
+.delay-4 { animation-delay: 0.4s; opacity: 0; }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 1024px) {
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .admin-stats { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .hamburger { display: flex; }
+  .hero-content { grid-template-columns: 1fr; gap: 40px; text-align: center; }
+  .hero-actions { justify-content: center; }
+  .hero-stats { justify-content: center; }
+  .hero-visual { order: -1; }
+  .hero-fingerprint-bg { width: 250px; height: 250px; }
+  .categories-grid { grid-template-columns: 1fr; }
+  .custom-steps { grid-template-columns: 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+  .brand-story { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr; gap: 40px; }
+  .product-detail { grid-template-columns: 1fr; gap: 40px; }
+  .cart-layout { grid-template-columns: 1fr; }
+  .admin-layout { grid-template-columns: 1fr; }
+  .admin-sidebar { display: none; }
+  .admin-stats { grid-template-columns: 1fr 1fr; }
+  .product-form-grid { grid-template-columns: 1fr; }
+  .detail-features { grid-template-columns: 1fr; }
+  .brand-values { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .admin-stats { grid-template-columns: 1fr; }
+  .hero-stats { flex-direction: column; gap: 20px; }
+  .cart-item { flex-direction: column; align-items: flex-start; }
+  .admin-login-card { padding: 36px 24px; }
+  .custom-form-card { padding: 28px 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- PROMO BANNER -->
+<div class="promo-banner">
+  🎉 شحن مجاني على الطلبات فوق 500 جنيه &nbsp;|&nbsp; <strong>PRINTOVA</strong> – اطبع أسلوبك
+</div>
+
+<!-- PAGE LOADER -->
+<div id="page-loader">
+  <div class="loader-logo">
+    <svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Fingerprint SVG Logo -->
+      <circle cx="40" cy="40" r="38" stroke="#E8521A" stroke-width="2" fill="none" opacity="0.2"/>
+      <path d="M40 18 C28 18 18 28 18 40" stroke="#E8521A" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      <path d="M40 22 C30 22 22 30 22 40 C22 50 30 58 40 58" stroke="#E8521A" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      <path d="M40 27 C32 27 26 33 26 40 C26 47 32 53 40 53" stroke="#E8521A" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      <path d="M40 32 C34 32 30 36 30 40 C30 44 34 48 40 48" stroke="#E8521A" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      <path d="M40 36 C37 36 34 38 34 40 C34 43 37 44 40 44" stroke="#E8521A" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      <path d="M40 18 C52 18 62 28 62 40 C62 52 52 62 40 62" stroke="#0D0D0D" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      <path d="M40 22 C50 22 58 30 58 40 C58 50 50 58 40 58" stroke="#0D0D0D" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      <path d="M40 27 C48 27 54 33 54 40 C54 47 48 53 40 53" stroke="#0D0D0D" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      <path d="M40 32 C46 32 50 36 50 40 C50 44 46 48 40 48" stroke="#0D0D0D" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      <path d="M40 36 C43 36 46 38 46 40 C46 43 43 44 40 44" stroke="#0D0D0D" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      <circle cx="40" cy="40" r="3" fill="#E8521A"/>
+    </svg>
+  </div>
+  <div class="loader-bar"><div class="loader-bar-inner"></div></div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <div class="nav-logo" onclick="showPage('home')">
+      <svg class="nav-logo-icon" viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="21" cy="21" r="20" stroke="#E8521A" stroke-width="1.5" fill="none" opacity="0.3"/>
+        <path d="M21 8 C14 8 8 14 8 21" stroke="#E8521A" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <path d="M21 11 C15 11 11 15.5 11 21 C11 26.5 15 31 21 31" stroke="#E8521A" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <path d="M21 14 C16.5 14 13 17.2 13 21 C13 24.8 16.5 28 21 28" stroke="#E8521A" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <path d="M21 17 C18 17 16 18.8 16 21 C16 23.2 18 25 21 25" stroke="#E8521A" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <path d="M21 8 C28 8 34 14 34 21 C34 28 28 34 21 34" stroke="#0D0D0D" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <path d="M21 11 C27 11 31 15.5 31 21 C31 26.5 27 31 21 31" stroke="#0D0D0D" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <path d="M21 14 C25.5 14 29 17.2 29 21 C29 24.8 25.5 28 21 28" stroke="#0D0D0D" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <path d="M21 17 C24 17 26 18.8 26 21 C26 23.2 24 25 21 25" stroke="#0D0D0D" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <circle cx="21" cy="21" r="2.5" fill="#E8521A"/>
+      </svg>
+      <span class="nav-logo-text">PRINT<span>OV</span>A</span>
+    </div>
+    <ul class="nav-links">
+      <li><a onclick="showPage('home')" id="nav-home">الرئيسية</a></li>
+      <li><a onclick="showPage('products')" id="nav-products">المنتجات</a></li>
+      <li><a onclick="showPage('custom')" id="nav-custom">تصميم مخصص</a></li>
+      <li><a onclick="showPage('about')" id="nav-about">عن العلامة</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="cart-btn" onclick="showPage('cart')">
+        🛒
+        <span class="cart-count" id="cart-count">0</span>
+      </button>
+      <button class="btn btn-dark btn-sm" onclick="showPage('admin-login')">لوحة التحكم</button>
+      <button class="hamburger" onclick="toggleMobileMenu()" id="hamburger-btn">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div id="mobile-menu">
+  <ul>
+    <li><a onclick="showPage('home');toggleMobileMenu()">🏠 الرئيسية</a></li>
+    <li><a onclick="showPage('products');toggleMobileMenu()">👕 المنتجات</a></li>
+    <li><a onclick="showPage('custom');toggleMobileMenu()">🎨 تصميم مخصص</a></li>
+    <li><a onclick="showPage('about');toggleMobileMenu()">✨ عن العلامة</a></li>
+    <li><a onclick="showPage('cart');toggleMobileMenu()">🛒 سلة الشراء</a></li>
+  </ul>
+</div>
+
+<!-- ══════════════════════════════════ HOME PAGE ══════════════════════════════════ -->
+<div id="home-page" class="page active">
+
+  <!-- HERO -->
+  <section id="hero-section">
+    <div class="hero-bg-pattern"></div>
+    <div class="hero-content">
+      <div>
+        <div class="hero-tag animate-in">
+          <span class="tag tag-orange">🔥 الجديد في PRINTOVA</span>
+        </div>
+        <h1 class="hero-title animate-in delay-1">
+          اطبع <span class="highlight">أسلوبك</span>
+          <span class="line2">على كل قطعة</span>
+        </h1>
+        <p class="hero-desc animate-in delay-2">
+          ملابس مطبوعة بجودة عالية، تصميمات فريدة أو مخصصة بالكامل لك. من تي شيرت لـ هوديز — كل قطعة قصة.
+        </p>
+        <div class="hero-actions animate-in delay-3">
+          <button class="btn btn-primary btn-lg" onclick="showPage('products')">تسوق الآن →</button>
+          <button class="btn btn-secondary btn-lg" onclick="showPage('custom')">اطلب تصميمك</button>
+        </div>
+        <div class="hero-stats animate-in delay-4">
+          <div class="stat-item">
+            <span class="stat-num">500<span>+</span></span>
+            <span class="stat-label">تصميم فريد</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-num">2K<span>+</span></span>
+            <span class="stat-label">عميل راضي</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-num">4.9<span>★</span></span>
+            <span class="stat-label">تقييم متوسط</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-visual animate-in delay-2">
+        <div class="hero-fingerprint-bg">
+          <svg class="hero-fp-svg" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Large fingerprint concept for hero -->
+            <circle cx="200" cy="200" r="195" stroke="#E8521A" stroke-width="1.5" fill="none" opacity="0.15"/>
+            <circle cx="200" cy="200" r="170" stroke="#E8521A" stroke-width="1" fill="none" opacity="0.1"/>
+            <!-- Left fingerprint arcs (orange) -->
+            <path d="M200 50 C120 50 60 110 60 200" stroke="#E8521A" stroke-width="5" stroke-linecap="round" fill="none"/>
+            <path d="M200 75 C132 75 85 123 85 200 C85 277 132 325 200 325" stroke="#E8521A" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+            <path d="M200 100 C144 100 110 145 110 200 C110 255 144 300 200 300" stroke="#E8521A" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <path d="M200 125 C156 125 135 158 135 200 C135 242 156 275 200 275" stroke="#E8521A" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+            <path d="M200 150 C168 150 160 168 160 200 C160 232 168 250 200 250" stroke="#E8521A" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <path d="M200 175 C185 175 185 185 185 200 C185 215 185 225 200 225" stroke="#E8521A" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            <!-- Right fingerprint arcs (dark) -->
+            <path d="M200 50 C280 50 340 110 340 200 C340 290 280 350 200 350" stroke="#0D0D0D" stroke-width="5" stroke-linecap="round" fill="none"/>
+            <path d="M200 75 C268 75 315 123 315 200 C315 277 268 325 200 325" stroke="#0D0D0D" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+            <path d="M200 100 C256 100 290 145 290 200 C290 255 256 300 200 300" stroke="#0D0D0D" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <path d="M200 125 C244 125 265 158 265 200 C265 242 244 275 200 275" stroke="#0D0D0D" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+            <path d="M200 150 C232 150 240 168 240 200 C240 232 232 250 200 250" stroke="#0D0D0D" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <path d="M200 175 C215 175 215 185 215 200 C215 215 215 225 200 225" stroke="#0D0D0D" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            <!-- Center dot -->
+            <circle cx="200" cy="200" r="14" fill="#E8521A"/>
+            <circle cx="200" cy="200" r="7" fill="white"/>
+            <!-- PRINTOVA text below -->
+            <text x="200" y="390" text-anchor="middle" font-family="Montserrat" font-weight="900" font-size="28" fill="#0D0D0D" letter-spacing="8">PRINT<tspan fill="#E8521A">OVA</tspan></text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section id="categories-section">
+    <div class="container">
+      <div class="section-header text-center" style="text-align:center">
+        <span class="tag tag-orange">التشكيلات</span>
+        <h2 class="section-title" style="margin-top:12px">تسوق حسب الفئة</h2>
+        <p class="section-subtitle">اختر من بين مجموعتنا المتنوعة من الملابس المطبوعة</p>
+      </div>
+      <div class="categories-grid">
+        <div class="category-card" onclick="filterAndGo('تي شيرت')">
+          <img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600&q=80" alt="T-Shirts" loading="lazy">
+          <div class="category-overlay">
+            <span class="category-arrow">→</span>
+            <span class="category-name">T-SHIRTS</span>
+            <span class="category-count">تي شيرت مطبوعة</span>
+          </div>
+        </div>
+        <div class="category-card" onclick="filterAndGo('هوديز')">
+          <img src="https://images.unsplash.com/photo-1556821840-3a63f15732ce?w=600&q=80" alt="Hoodies" loading="lazy">
+          <div class="category-overlay">
+            <span class="category-arrow">→</span>
+            <span class="category-name">HOODIES</span>
+            <span class="category-count">هوديز وسويت شيرت</span>
+          </div>
+        </div>
+        <div class="category-card" onclick="filterAndGo('مخصص')">
+          <img src="https://images.unsplash.com/photo-1503341504253-dff4815485f1?w=600&q=80" alt="Custom" loading="lazy">
+          <div class="category-overlay">
+            <span class="category-arrow">→</span>
+            <span class="category-name">CUSTOM</span>
+            <span class="category-count">تصميمات مخصصة</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED PRODUCTS -->
+  <section id="products-section">
+    <div class="container">
+      <div class="products-header">
+        <div>
+          <span class="tag tag-orange">المنتجات</span>
+          <h2 class="section-title" style="margin-top:12px">الأكثر مبيعاً</h2>
+        </div>
+        <button class="btn btn-outline" onclick="showPage('products')">عرض الكل</button>
+      </div>
+      <div class="products-grid" id="home-products-grid">
+        <!-- populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA BANNER -->
+  <section style="padding:80px 0; background:var(--black); position:relative; overflow:hidden;">
+    <div style="position:absolute;inset:0;opacity:0.05;background:repeating-linear-gradient(45deg,#fff 0,#fff 1px,transparent 0,transparent 50%);background-size:30px 30px;"></div>
+    <div class="container" style="text-align:center;position:relative;">
+      <span class="tag" style="background:rgba(232,82,26,0.2);color:var(--orange);margin-bottom:20px;display:inline-flex;">تصميم خاص بيك</span>
+      <h2 style="font-size:clamp(28px,5vw,56px);font-weight:900;color:var(--white);margin:16px 0 20px;line-height:1.1;">
+        عندك تصميم في دماغك؟<br><span style="color:var(--orange);">احنا نعمله حقيقة</span>
+      </h2>
+      <p style="color:rgba(255,255,255,0.6);font-size:16px;max-width:500px;margin:0 auto 40px;">أرسل تصميمك أو فكرتك وهنتواصل معك خلال 24 ساعة</p>
+      <button class="btn btn-primary btn-lg" onclick="showPage('custom')">اطلب تصميمك المخصص ✨</button>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section style="padding:80px 0;background:var(--white);">
+    <div class="container">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:32px;">
+        <div style="text-align:center;padding:40px 24px;border-radius:var(--radius-lg);background:var(--gray-100);">
+          <div style="font-size:48px;margin-bottom:16px;">🎨</div>
+          <h3 style="font-size:18px;font-weight:800;margin-bottom:8px;">جودة طباعة عالية</h3>
+          <p style="font-size:14px;color:var(--gray-500);">نستخدم أحدث تقنيات الطباعة الرقمية للحصول على نتيجة مثالية</p>
+        </div>
+        <div style="text-align:center;padding:40px 24px;border-radius:var(--radius-lg);background:var(--gray-100);">
+          <div style="font-size:48px;margin-bottom:16px;">🚚</div>
+          <h3 style="font-size:18px;font-weight:800;margin-bottom:8px;">توصيل سريع</h3>
+          <p style="font-size:14px;color:var(--gray-500);">توصيل لجميع محافظات مصر خلال 2-5 أيام عمل</p>
+        </div>
+        <div style="text-align:center;padding:40px 24px;border-radius:var(--radius-lg);background:var(--gray-100);">
+          <div style="font-size:48px;margin-bottom:16px;">↩️</div>
+          <h3 style="font-size:18px;font-weight:800;margin-bottom:8px;">استرجاع مجاني</h3>
+          <p style="font-size:14px;color:var(--gray-500);">14 يوم استرجاع مجاني إذا لم تكن راضياً عن المنتج</p>
+        </div>
+        <div style="text-align:center;padding:40px 24px;border-radius:var(--radius-lg);background:var(--gray-100);">
+          <div style="font-size:48px;margin-bottom:16px;">🔒</div>
+          <h3 style="font-size:18px;font-weight:800;margin-bottom:8px;">دفع آمن</h3>
+          <p style="font-size:14px;color:var(--gray-500);">طرق دفع متعددة وآمنة: كاش، كارت، فوري</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <svg width="36" height="36" viewBox="0 0 42 42" fill="none">
+            <path d="M21 8 C14 8 8 14 8 21" stroke="#E8521A" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <path d="M21 11 C15 11 11 15.5 11 21 C11 26.5 15 31 21 31" stroke="#E8521A" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <path d="M21 14 C16.5 14 13 17.2 13 21 C13 24.8 16.5 28 21 28" stroke="#E8521A" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <path d="M21 8 C28 8 34 14 34 21 C34 28 28 34 21 34" stroke="white" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <path d="M21 11 C27 11 31 15.5 31 21 C31 26.5 27 31 21 31" stroke="white" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <path d="M21 14 C25.5 14 29 17.2 29 21 C29 24.8 25.5 28 21 28" stroke="white" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <circle cx="21" cy="21" r="2.5" fill="#E8521A"/>
+          </svg>
+          <span class="footer-logo-text">PRINT<span>OVA</span></span>
+        </div>
+        <p class="footer-brand-desc">علامة مصرية متخصصة في الملابس المطبوعة عالية الجودة. نؤمن إن كل شخص يستحق ملابس تعبر عن شخصيته.</p>
+        <div class="footer-social">
+          <a class="social-icon" href="#" title="Instagram">📸</a>
+          <a class="social-icon" href="#" title="Facebook">📘</a>
+          <a class="social-icon" href="#" title="TikTok">🎵</a>
+          <a class="social-icon" href="#" title="WhatsApp">💬</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">التسوق</div>
+        <ul class="footer-links">
+          <li><a onclick="showPage('products')">كل المنتجات</a></li>
+          <li><a onclick="filterAndGo('تي شيرت')">تي شيرت</a></li>
+          <li><a onclick="filterAndGo('هوديز')">هوديز</a></li>
+          <li><a onclick="showPage('custom')">تصميم مخصص</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">المساعدة</div>
+        <ul class="footer-links">
+          <li><a href="#">سياسة الاسترجاع</a></li>
+          <li><a href="#">تتبع الطلب</a></li>
+          <li><a href="#">الشحن والتوصيل</a></li>
+          <li><a href="#">اتصل بنا</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">تواصل معنا</div>
+        <ul class="footer-links">
+          <li><a href="#">📞 01000000000</a></li>
+          <li><a href="#">✉️ hello@printova.eg</a></li>
+          <li><a href="#">📍 القاهرة، مصر</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2025 PRINTOVA. جميع الحقوق محفوظة.</span>
+      <span class="footer-copy">صنع بـ ❤️ في مصر</span>
+    </div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════ PRODUCTS PAGE ══════════════════════════════════ -->
+<div id="products-page" class="page">
+  <div style="padding:60px 0 40px;background:var(--gray-100);border-bottom:1px solid var(--gray-200);">
+    <div class="container">
+      <span class="tag tag-orange">المتجر</span>
+      <h1 class="section-title" style="margin-top:12px;">كل المنتجات</h1>
+      <div class="filter-tabs" id="filter-tabs">
+        <button class="filter-tab active" onclick="filterProducts('all', this)">الكل</button>
+        <button class="filter-tab" onclick="filterProducts('تي شيرت', this)">تي شيرت</button>
+        <button class="filter-tab" onclick="filterProducts('هوديز', this)">هوديز</button>
+        <button class="filter-tab" onclick="filterProducts('مخصص', this)">مخصص</button>
+      </div>
+    </div>
+  </div>
+  <div style="padding:48px 0;background:var(--gray-100);">
+    <div class="container">
+      <div class="products-grid" id="all-products-grid"></div>
+      <div id="no-products" class="hidden" style="text-align:center;padding:80px;color:var(--gray-500);">
+        <div style="font-size:64px;margin-bottom:16px;">📦</div>
+        <p style="font-size:18px;font-weight:700;">لا توجد منتجات في هذه الفئة</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════ PRODUCT DETAIL PAGE ══════════════════════════════════ -->
+<div id="product-detail-page" class="page">
+  <div class="product-detail container">
+    <div class="product-detail-gallery">
+      <img id="main-product-img" class="main-img" src="" alt="">
+      <div class="thumb-row" id="thumb-row"></div>
+    </div>
+    <div class="product-detail-info">
+      <div class="detail-breadcrumb">
+        <span onclick="showPage('home')">الرئيسية</span>
+        <span>›</span>
+        <span onclick="showPage('products')">المنتجات</span>
+        <span>›</span>
+        <span id="detail-cat" style="color:var(--orange)"></span>
+      </div>
+      <h1 class="detail-name" id="detail-name"></h1>
+      <div class="detail-rating">
+        <div class="stars">★★★★★</div>
+        <span class="count">(48 تقييم)</span>
+      </div>
+      <div class="detail-price" id="detail-price"></div>
+      <p class="detail-desc" id="detail-desc"></p>
+      <div class="detail-options">
+        <div class="option-label">المقاس</div>
+        <div class="size-options">
+          <button class="size-btn active" onclick="selectSize(this)">S</button>
+          <button class="size-btn" onclick="selectSize(this)">M</button>
+          <button class="size-btn" onclick="selectSize(this)">L</button>
+          <button class="size-btn" onclick="selectSize(this)">XL</button>
+          <button class="size-btn" onclick="selectSize(this)">2XL</button>
+        </div>
+      </div>
+      <div class="detail-options">
+        <div class="option-label">اللون</div>
+        <div class="color-options">
+          <div class="color-btn active" style="background:#0D0D0D;" onclick="selectColor(this)"></div>
+          <div class="color-btn" style="background:#FFFFFF;border:2px solid #eee;" onclick="selectColor(this)"></div>
+          <div class="color-btn" style="background:#1565C0;" onclick="selectColor(this)"></div>
+          <div class="color-btn" style="background:#E8521A;" onclick="selectColor(this)"></div>
+          <div class="color-btn" style="background:#2E7D32;" onclick="selectColor(this)"></div>
+        </div>
+      </div>
+      <div class="qty-row">
+        <div class="option-label" style="margin:0">الكمية:</div>
+        <div class="qty-control">
+          <button class="qty-btn" onclick="changeQty(-1)">−</button>
+          <span class="qty-num" id="qty-display">1</span>
+          <button class="qty-btn" onclick="changeQty(1)">+</button>
+        </div>
+      </div>
+      <div class="detail-actions">
+        <button class="btn btn-primary" style="flex:1;" onclick="addCurrentToCart()">أضف للسلة 🛒</button>
+        <button class="btn btn-secondary" onclick="showPage('custom')">اطلب مخصص 🎨</button>
+      </div>
+      <div class="detail-features">
+        <div class="feature-item"><div class="feature-icon">🎨</div><span class="feature-text">طباعة رقمية عالية الجودة</span></div>
+        <div class="feature-item"><div class="feature-icon">🚚</div><span class="feature-text">توصيل 2-5 أيام</span></div>
+        <div class="feature-item"><div class="feature-icon">↩️</div><span class="feature-text">استرجاع مجاني 14 يوم</span></div>
+        <div class="feature-item"><div class="feature-icon">💎</div><span class="feature-text">قطن 100% عالي الجودة</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════ CUSTOM ORDER PAGE ══════════════════════════════════ -->
+<div id="custom-page" class="page">
+  <div style="padding:60px 0 40px;background:var(--gray-100);border-bottom:1px solid var(--gray-200);">
+    <div class="container custom-hero">
+      <span class="tag tag-orange">🎨 تصميم مخصص</span>
+      <h1 class="section-title" style="margin-top:12px;">صمّم قطعتك الفريدة</h1>
+      <p class="section-subtitle">أرسل فكرتك أو تصميمك وفريقنا يتواصل معك في أقل من 24 ساعة</p>
+    </div>
+  </div>
+  <div style="padding:60px 0;background:var(--gray-100);">
+    <div class="container">
+      <div class="custom-steps">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <div class="step-title">أرسل فكرتك</div>
+          <p class="step-desc">اكتب وصف تصميمك أو ارفق صورة للتصور اللي في دماغك</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <div class="step-title">راجع التصميم</div>
+          <p class="step-desc">فريقنا يعمل تصميم مخصص وبيبعتهولك للمراجعة والتعديل</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <div class="step-title">استلم طلبك</div>
+          <p class="step-desc">بعد الموافقة نطبع ونوصل لبابك في 5-7 أيام عمل</p>
+        </div>
+      </div>
+      <div class="custom-form-card">
+        <h2 style="font-size:22px;font-weight:900;margin-bottom:28px;">تفاصيل الطلب</h2>
+        <form onsubmit="submitCustomOrder(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">الاسم الكامل</label>
+              <input class="form-input" id="custom-name" placeholder="اسمك هنا" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">رقم الهاتف</label>
+              <input class="form-input" id="custom-phone" placeholder="01xxxxxxxxx" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">البريد الإلكتروني</label>
+              <input class="form-input" type="email" id="custom-email" placeholder="email@example.com">
+            </div>
+            <div class="form-group">
+              <label class="form-label">نوع المنتج</label>
+              <select class="form-select" id="custom-product">
+                <option value="">اختر نوع المنتج</option>
+                <option>تي شيرت</option>
+                <option>هودي</option>
+                <option>سويت شيرت</option>
+                <option>قميص</option>
+                <option>أخرى</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">المقاس</label>
+              <select class="form-select" id="custom-size">
+                <option>S</option><option>M</option><option selected>L</option><option>XL</option><option>2XL</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">الكمية</label>
+              <input class="form-input" type="number" id="custom-qty" placeholder="1" min="1" value="1">
+            </div>
+            <div class="form-group full">
+              <label class="form-label">رابط التصميم أو الصورة (اختياري)</label>
+              <input class="form-input" id="custom-design-url" placeholder="https://...">
+            </div>
+            <div class="form-group full">
+              <label class="form-label">وصف التصميم</label>
+              <textarea class="form-textarea" id="custom-desc" placeholder="اكتب هنا وصف تفصيلي للتصميم اللي عايزه، الألوان، النص، أي تفاصيل..." required></textarea>
+            </div>
+          </div>
+          <div style="margin-top:28px;">
+            <button type="submit" class="btn btn-primary btn-lg btn-full">أرسل الطلب ✨</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════ ABOUT PAGE ══════════════════════════════════ -->
+<div id="about-page" class="page">
+  <div style="padding:60px 0 80px;">
+    <div class="container">
+      <div class="section-header" style="text-align:center;max-width:600px;margin:0 auto 80px;">
+        <span class="tag tag-orange">قصتنا</span>
+        <h1 class="section-title" style="margin-top:12px;">عن PRINTOVA</h1>
+        <p class="section-subtitle" style="font-size:17px;margin-top:16px;">علامة مصرية ولدت من شغف الطباعة والتصميم</p>
+      </div>
+      <div class="brand-story">
+        <div class="brand-fp-display">
+          <svg width="280" height="280" viewBox="0 0 280 280" fill="none" style="position:relative;z-index:1;">
+            <path d="M140 35 C84 35 35 84 35 140" stroke="#E8521A" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <path d="M140 55 C96 55 63 89 63 140 C63 191 96 225 140 225" stroke="#E8521A" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <path d="M140 75 C108 75 91 104 91 140 C91 176 108 205 140 205" stroke="#E8521A" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+            <path d="M140 95 C120 95 119 116 119 140 C119 164 120 185 140 185" stroke="#E8521A" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <path d="M140 115 C132 115 133 125 133 140 C133 155 132 165 140 165" stroke="#E8521A" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            <path d="M140 35 C196 35 245 84 245 140 C245 196 196 245 140 245" stroke="#0D0D0D" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <path d="M140 55 C184 55 217 89 217 140 C217 191 184 225 140 225" stroke="#0D0D0D" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <path d="M140 75 C172 75 189 104 189 140 C189 176 172 205 140 205" stroke="#0D0D0D" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+            <path d="M140 95 C160 95 161 116 161 140 C161 164 160 185 140 185" stroke="#0D0D0D" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <path d="M140 115 C148 115 147 125 147 140 C147 155 148 165 140 165" stroke="#0D0D0D" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            <circle cx="140" cy="140" r="10" fill="#E8521A"/>
+            <circle cx="140" cy="140" r="5" fill="white"/>
+          </svg>
+        </div>
+        <div>
+          <span class="tag tag-orange" style="margin-bottom:20px;display:inline-flex;">🏠 القاهرة، مصر</span>
+          <h2 style="font-size:32px;font-weight:900;margin-bottom:20px;line-height:1.3;">
+            من فكرة بسيطة لعلامة<br>تجارية حقيقية
+          </h2>
+          <p style="font-size:16px;color:var(--gray-700);line-height:1.9;margin-bottom:20px;">
+            PRINTOVA اتأسست من شغفنا بالطباعة والتصميم. بدأنا بطابعة واحدة وحلم كبير، وجه الرسالة كانت واضحة: كل شخص يستحق ملابس بتعبر عنه فعلاً.
+          </p>
+          <p style="font-size:16px;color:var(--gray-700);line-height:1.9;margin-bottom:32px;">
+            الشعار بتاعنا مستوحى من بصمة الأصابع — لأن زي ما كل شخص عنده بصمة فريدة، كل تصميم بنعمله بيكون فريد لصاحبه.
+          </p>
+          <div class="brand-values">
+            <div class="value-card">
+              <div class="value-title">🎯 الجودة أولاً</div>
+              <p class="value-desc">منتجات بجودة لا تقل عن المعايير الدولية</p>
+            </div>
+            <div class="value-card">
+              <div class="value-title">🎨 إبداع بلا حدود</div>
+              <p class="value-desc">كل تصميم قصة فريدة لصاحبها</p>
+            </div>
+            <div class="value-card">
+              <div class="value-title">🤝 نخدمك دايماً</div>
+              <p class="value-desc">دعم عملاء متاح 7 أيام في الأسبوع</p>
+            </div>
+            <div class="value-card">
+              <div class="value-title">🌱 مستدامون</div>
+              <p class="value-desc">نستخدم أحبار صديقة للبيئة وقطن عضوي</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════ CART PAGE ══════════════════════════════════ -->
+<div id="cart-page" class="page">
+  <div class="cart-layout">
+    <div>
+      <h1 style="font-size:28px;font-weight:900;margin-bottom:32px;">سلة الشراء 🛒</h1>
+      <div id="cart-empty-state" class="cart-empty">
+        <div class="cart-empty-icon">🛒</div>
+        <h3 style="font-size:22px;font-weight:900;">السلة فاضية!</h3>
+        <p style="color:var(--gray-500);">ما اخترتش حاجة بعد. ابدأ التسوق دلوقتي</p>
+        <button class="btn btn-primary" onclick="showPage('products')">ابدأ التسوق →</button>
+      </div>
+      <div id="cart-items-container" class="cart-items-list hidden"></div>
+    </div>
+    <div>
+      <div class="cart-summary">
+        <div class="summary-title">ملخص الطلب</div>
+        <div class="summary-row"><span>المجموع الفرعي</span><span id="subtotal">0 ج.م</span></div>
+        <div class="summary-row"><span>الشحن</span><span id="shipping-cost">50 ج.م</span></div>
+        <div class="summary-row"><span>الخصم</span><span id="discount-val" style="color:green;">0 ج.م</span></div>
+        <div class="summary-row total"><span>الإجمالي</span><span class="price" id="total-price">0 ج.م</span></div>
+        <div class="coupon-row">
+          <input class="coupon-input" id="coupon-input" placeholder="كود الخصم">
+          <button class="btn btn-secondary btn-sm" onclick="applyCoupon()">تطبيق</button>
+        </div>
+        <div class="payment-methods">
+          <div class="payment-label">طريقة الدفع</div>
+          <div class="payment-opts">
+            <label class="payment-opt selected" onclick="selectPayment(this)">
+              <input type="radio" name="payment" value="cash" checked>
+              <span class="payment-opt-icon">💵</span>
+              <span class="payment-opt-name">كاش عند الاستلام</span>
+            </label>
+            <label class="payment-opt" onclick="selectPayment(this)">
+              <input type="radio" name="payment" value="card">
+              <span class="payment-opt-icon">💳</span>
+              <span class="payment-opt-name">كارت بنكي</span>
+            </label>
+            <label class="payment-opt" onclick="selectPayment(this)">
+              <input type="radio" name="payment" value="fawry">
+              <span class="payment-opt-icon">🏪</span>
+              <span class="payment-opt-name">فوري</span>
+            </label>
+            <label class="payment-opt" onclick="selectPayment(this)">
+              <input type="radio" name="payment" value="instapay">
+              <span class="payment-opt-icon">📱</span>
+              <span class="payment-opt-name">InstaPay</span>
+            </label>
+          </div>
+        </div>
+        <div class="checkout-section">
+          <div class="checkout-section-title">بيانات التوصيل</div>
+          <div class="checkout-grid">
+            <input class="form-input" id="checkout-name" placeholder="الاسم الكامل">
+            <input class="form-input" id="checkout-phone" placeholder="رقم الهاتف">
+            <input class="form-input" id="checkout-address" placeholder="العنوان التفصيلي">
+            <select class="form-select" id="checkout-city">
+              <option value="">المحافظة</option>
+              <option>القاهرة</option><option>الجيزة</option><option>الإسكندرية</option>
+              <option>المنصورة</option><option>طنطا</option><option>أسيوط</option>
+              <option>الأقصر</option><option>أسوان</option><option>الإسماعيلية</option>
+              <option>بورسعيد</option><option>السويس</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-full" style="margin-top:20px;" onclick="placeOrder()">تأكيد الطلب ✓</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════ ADMIN LOGIN ══════════════════════════════════ -->
+<div id="admin-login-page" class="page">
+  <div class="admin-login-wrap">
+    <div class="admin-login-card">
+      <div class="admin-login-logo">
+        <svg width="56" height="56" viewBox="0 0 42 42" fill="none">
+          <path d="M21 8 C14 8 8 14 8 21" stroke="#E8521A" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+          <path d="M21 11 C15 11 11 15.5 11 21 C11 26.5 15 31 21 31" stroke="#E8521A" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+          <path d="M21 14 C16.5 14 13 17.2 13 21 C13 24.8 16.5 28 21 28" stroke="#E8521A" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+          <path d="M21 8 C28 8 34 14 34 21 C34 28 28 34 21 34" stroke="#0D0D0D" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+          <path d="M21 11 C27 11 31 15.5 31 21 C31 26.5 27 31 21 31" stroke="#0D0D0D" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+          <path d="M21 14 C25.5 14 29 17.2 29 21 C29 24.8 25.5 28 21 28" stroke="#0D0D0D" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+          <circle cx="21" cy="21" r="2.5" fill="#E8521A"/>
+        </svg>
+      </div>
+      <h2 class="admin-login-title">لوحة التحكم</h2>
+      <p class="admin-login-subtitle">سجل دخولك للوصول للداشبورد</p>
+      <div class="admin-form">
+        <div class="form-group" style="margin-bottom:16px;">
+          <label class="form-label">البريد الإلكتروني</label>
+          <input class="form-input" type="email" id="admin-email" placeholder="admin@printova.eg">
+        </div>
+        <div class="form-group" style="margin-bottom:28px;">
+          <label class="form-label">كلمة المرور</label>
+          <input class="form-input" type="password" id="admin-password" placeholder="••••••••" onkeypress="if(event.key==='Enter')adminLogin()">
+        </div>
+        <button class="btn btn-primary btn-full btn-lg" onclick="adminLogin()">تسجيل الدخول</button>
+        <p style="font-size:12px;color:var(--gray-500);text-align:center;margin-top:20px;">
+          الوصول مقصور على مدراء PRINTOVA فقط
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════ ADMIN DASHBOARD ══════════════════════════════════ -->
+<div id="admin-dashboard-page" class="page">
+  <div class="admin-layout">
+    <!-- SIDEBAR -->
+    <aside class="admin-sidebar">
+      <div class="admin-sidebar-logo">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <svg width="32" height="32" viewBox="0 0 42 42" fill="none">
+            <path d="M21 8 C14 8 8 14 8 21" stroke="#E8521A" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <path d="M21 11 C15 11 11 21 21 31" stroke="#E8521A" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <path d="M21 8 C28 8 34 14 34 21 C34 28 28 34 21 34" stroke="white" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <path d="M21 11 C27 11 31 21 21 31" stroke="white" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <circle cx="21" cy="21" r="2" fill="#E8521A"/>
+          </svg>
+          <span style="font-family:var(--font-en);font-weight:900;font-size:16px;letter-spacing:2px;color:white;">PRINT<span style="color:var(--orange);">OVA</span></span>
+        </div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.4);margin-top:8px;">Admin Panel</div>
+      </div>
+      <ul class="admin-nav">
+        <li><a class="active" onclick="showAdminPanel('dashboard', this)"><span class="nav-icon">📊</span> الداشبورد</a></li>
+        <li><a onclick="showAdminPanel('products', this)"><span class="nav-icon">👕</span> المنتجات</a></li>
+        <li><a onclick="showAdminPanel('orders', this)"><span class="nav-icon">📦</span> الطلبات</a></li>
+        <li><a onclick="showAdminPanel('custom-orders', this)"><span class="nav-icon">🎨</span> الطلبات المخصصة</a></li>
+        <li><a onclick="showAdminPanel('add-product', this)"><span class="nav-icon">➕</span> إضافة منتج</a></li>
+        <li style="margin-top:auto;padding-top:40px;">
+          <a onclick="adminLogout()" style="color:rgba(255,100,100,0.7)!important;"><span class="nav-icon">🚪</span> تسجيل الخروج</a>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="admin-main">
+
+      <!-- DASHBOARD PANEL -->
+      <div class="admin-panel active" id="panel-dashboard">
+        <div class="admin-panel-header">
+          <h2 class="admin-panel-title">الداشبورد 📊</h2>
+          <span style="font-size:13px;color:var(--gray-500);">مرحباً بك في PRINTOVA Admin</span>
+        </div>
+        <div class="admin-stats" id="admin-stats-cards">
+          <div class="stat-card"><div class="stat-card-icon">📦</div><div class="stat-card-num" id="stat-orders">-</div><div class="stat-card-label">إجمالي الطلبات</div></div>
+          <div class="stat-card"><div class="stat-card-icon">👕</div><div class="stat-card-num" id="stat-products">-</div><div class="stat-card-label">المنتجات</div></div>
+          <div class="stat-card"><div class="stat-card-icon">💰</div><div class="stat-card-num" id="stat-revenue">-</div><div class="stat-card-label">الإيرادات</div></div>
+          <div class="stat-card"><div class="stat-card-icon">🎨</div><div class="stat-card-num" id="stat-custom">-</div><div class="stat-card-label">طلبات مخصصة</div></div>
+        </div>
+        <div class="admin-card">
+          <h3 style="font-size:18px;font-weight:800;margin-bottom:20px;">آخر الطلبات</h3>
+          <table class="admin-table" id="recent-orders-table">
+            <thead><tr><th>رقم الطلب</th><th>العميل</th><th>المجموع</th><th>الحالة</th><th>التاريخ</th></tr></thead>
+            <tbody id="recent-orders-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PRODUCTS PANEL -->
+      <div class="admin-panel" id="panel-products">
+        <div class="admin-panel-header">
+          <h2 class="admin-panel-title">إدارة المنتجات 👕</h2>
+          <button class="btn btn-primary btn-sm" onclick="showAdminPanel('add-product',null)">+ إضافة منتج</button>
+        </div>
+        <div class="admin-card">
+          <table class="admin-table">
+            <thead><tr><th>الصورة</th><th>اسم المنتج</th><th>الفئة</th><th>السعر</th><th>الإجراءات</th></tr></thead>
+            <tbody id="admin-products-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ORDERS PANEL -->
+      <div class="admin-panel" id="panel-orders">
+        <div class="admin-panel-header">
+          <h2 class="admin-panel-title">إدارة الطلبات 📦</h2>
+        </div>
+        <div class="admin-card">
+          <table class="admin-table">
+            <thead><tr><th>رقم الطلب</th><th>العميل</th><th>الهاتف</th><th>المجموع</th><th>الدفع</th><th>الحالة</th><th>تحديث</th></tr></thead>
+            <tbody id="admin-orders-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- CUSTOM ORDERS PANEL -->
+      <div class="admin-panel" id="panel-custom-orders">
+        <div class="admin-panel-header">
+          <h2 class="admin-panel-title">الطلبات المخصصة 🎨</h2>
+        </div>
+        <div class="admin-card">
+          <table class="admin-table">
+            <thead><tr><th>العميل</th><th>الهاتف</th><th>المنتج</th><th>الوصف</th><th>التاريخ</th><th>الحالة</th></tr></thead>
+            <tbody id="admin-custom-orders-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ADD/EDIT PRODUCT PANEL -->
+      <div class="admin-panel" id="panel-add-product">
+        <div class="admin-panel-header">
+          <h2 class="admin-panel-title" id="product-form-title">إضافة منتج جديد ➕</h2>
+        </div>
+        <div class="admin-card">
+          <div class="product-form-grid">
+            <div class="form-group">
+              <label class="form-label">اسم المنتج</label>
+              <input class="form-input" id="pf-name" placeholder="مثال: تي شيرت أوفرسايز">
+            </div>
+            <div class="form-group">
+              <label class="form-label">الفئة</label>
+              <select class="form-select" id="pf-category">
+                <option value="تي شيرت">تي شيرت</option>
+                <option value="هوديز">هوديز</option>
+                <option value="مخصص">مخصص</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">السعر (ج.م)</label>
+              <input class="form-input" type="number" id="pf-price" placeholder="299">
+            </div>
+            <div class="form-group">
+              <label class="form-label">الحالة</label>
+              <select class="form-select" id="pf-badge">
+                <option value="">بدون</option>
+                <option value="new">جديد</option>
+                <option value="sale">خصم</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label class="form-label">رابط الصورة الرئيسية</label>
+              <input class="form-input" id="pf-img" placeholder="https://images.unsplash.com/...">
+            </div>
+            <div class="form-group full">
+              <label class="form-label">وصف المنتج</label>
+              <textarea class="form-textarea" id="pf-desc" placeholder="وصف تفصيلي للمنتج..."></textarea>
+            </div>
+          </div>
+          <div style="display:flex;gap:12px;margin-top:24px;">
+            <button class="btn btn-primary" onclick="saveProduct()">💾 حفظ المنتج</button>
+            <button class="btn btn-secondary" onclick="clearProductForm()">مسح</button>
+          </div>
+          <input type="hidden" id="pf-id" value="">
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- PRODUCT EDIT MODAL -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">تعديل المنتج ✏️</span>
+      <button class="modal-close" onclick="closeModal('edit-modal')">✕</button>
+    </div>
+    <div>
+      <div class="form-group" style="margin-bottom:16px;">
+        <label class="form-label">اسم المنتج</label>
+        <input class="form-input" id="edit-name">
+      </div>
+      <div class="form-group" style="margin-bottom:16px;">
+        <label class="form-label">الفئة</label>
+        <select class="form-select" id="edit-category">
+          <option value="تي شيرت">تي شيرت</option>
+          <option value="هوديز">هوديز</option>
+          <option value="مخصص">مخصص</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:16px;">
+        <label class="form-label">السعر (ج.م)</label>
+        <input class="form-input" type="number" id="edit-price">
+      </div>
+      <div class="form-group" style="margin-bottom:16px;">
+        <label class="form-label">رابط الصورة</label>
+        <input class="form-input" id="edit-img">
+      </div>
+      <div class="form-group" style="margin-bottom:24px;">
+        <label class="form-label">الوصف</label>
+        <textarea class="form-textarea" id="edit-desc"></textarea>
+      </div>
+      <div style="display:flex;gap:12px;">
+        <button class="btn btn-primary" onclick="updateProduct()">حفظ التعديلات</button>
+        <button class="btn btn-secondary" onclick="closeModal('edit-modal')">إلغاء</button>
+      </div>
+    </div>
+    <input type="hidden" id="edit-id">
+  </div>
+</div>
+
+<!-- ORDER SUCCESS MODAL -->
+<div class="modal-overlay" id="success-modal">
+  <div class="modal" style="text-align:center;">
+    <div style="font-size:72px;margin-bottom:20px;">🎉</div>
+    <h2 style="font-size:26px;font-weight:900;margin-bottom:12px;">تم تأكيد طلبك!</h2>
+    <p style="color:var(--gray-500);font-size:15px;margin-bottom:8px;">شكراً لك على الشراء من PRINTOVA</p>
+    <p style="color:var(--gray-500);font-size:14px;margin-bottom:32px;">سيتم التواصل معك خلال 24 ساعة لتأكيد موعد التوصيل</p>
+    <div style="background:var(--gray-100);border-radius:var(--radius);padding:20px;margin-bottom:28px;">
+      <span style="font-size:13px;color:var(--gray-500);">رقم طلبك</span>
+      <div style="font-family:var(--font-en);font-size:24px;font-weight:900;color:var(--orange);margin-top:4px;" id="order-number"></div>
+    </div>
+    <button class="btn btn-primary btn-full" onclick="closeModal('success-modal');showPage('home')">العودة للرئيسية</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════ FIREBASE + APP LOGIC ═══════════════════════ -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, query, orderBy, serverTimestamp, onSnapshot }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+// ─── FIREBASE CONFIG ───
+const firebaseConfig = {
+  apiKey: "AIzaSyD6X2QqtAFsFLOsw1DCj00ERgR4mIzl4e4",
+  authDomain: "printova-store.firebaseapp.com",
+  projectId: "printova-store",
+  storageBucket: "printova-store.firebasestorage.app",
+  messagingSenderId: "44413773021",
+  appId: "1:44413773021:web:12d3877feb027f1a122734",
+  measurementId: "G-F5B36DEGH2"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+// ─── STATE ───
+let cart = JSON.parse(localStorage.getItem('printova_cart') || '[]');
+let products = [];
+let orders = [];
+let customOrders = [];
+let currentProduct = null;
+let currentQty = 1;
+let currentSize = 'M';
+let currentColor = 'black';
+let editingProductId = null;
+let activeFilter = 'all';
+let discount = 0;
+const SHIPPING = 50;
+
+// ─── EXPOSE GLOBALS ───
+window.showPage = showPage;
+window.filterProducts = filterProducts;
+window.filterAndGo = filterAndGo;
+window.openProduct = openProduct;
+window.addToCart = addToCart;
+window.addCurrentToCart = addCurrentToCart;
+window.removeFromCart = removeFromCart;
+window.changeQty = changeQty;
+window.changeCartQty = changeCartQty;
+window.selectSize = selectSize;
+window.selectColor = selectColor;
+window.placeOrder = placeOrder;
+window.applyCoupon = applyCoupon;
+window.selectPayment = selectPayment;
+window.submitCustomOrder = submitCustomOrder;
+window.adminLogin = adminLogin;
+window.adminLogout = adminLogout;
+window.showAdminPanel = showAdminPanel;
+window.saveProduct = saveProduct;
+window.deleteProduct = deleteProduct;
+window.editProduct = editProduct;
+window.updateProduct = updateProduct;
+window.clearProductForm = clearProductForm;
+window.updateOrderStatus = updateOrderStatus;
+window.closeModal = closeModal;
+window.toggleMobileMenu = toggleMobileMenu;
+
+// ─── LOADER ───
+setTimeout(() => {
+  const loader = document.getElementById('page-loader');
+  loader.style.opacity = '0';
+  setTimeout(() => loader.style.display = 'none', 500);
+}, 1600);
+
+// ─── NAVBAR SCROLL ───
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
+});
+
+// ─── AUTH STATE ───
+onAuthStateChanged(auth, user => {
+  if (user && document.getElementById('admin-dashboard-page').classList.contains('active')) {
+    loadAdminData();
+  }
+});
+
+// ─── PAGE NAVIGATION ───
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(page + '-page').classList.add('active');
+  window.scrollTo(0,0);
+
+  // update nav active
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  const navMap = { home:'nav-home', products:'nav-products', custom:'nav-custom', about:'nav-about' };
+  if (navMap[page]) document.getElementById(navMap[page])?.classList.add('active');
+
+  if (page === 'home') renderHomeProducts();
+  if (page === 'products') renderAllProducts();
+  if (page === 'cart') renderCart();
+  if (page === 'admin-dashboard') loadAdminData();
+}
+
+function toggleMobileMenu() {
+  document.getElementById('mobile-menu').classList.toggle('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+// ─── TOAST ───
+function toast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show ' + type;
+  setTimeout(() => t.className = '', 3000);
+}
+
+// ─── LOAD PRODUCTS FROM FIREBASE ───
+async function loadProducts() {
+  try {
+    const snap = await getDocs(collection(db, 'products'));
+    products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (products.length === 0) seedDefaultProducts();
+    else { renderHomeProducts(); renderAllProducts(); }
+  } catch(e) {
+    console.error(e);
+    seedDefaultProducts();
+  }
+}
+
+function seedDefaultProducts() {
+  products = [
+    { id:'p1', name:'تي شيرت أوفرسايز "Urban Flow"', category:'تي شيرت', price:299, badge:'new',
+      img:'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600&q=80',
+      desc:'تي شيرت أوفرسايز مطبوع بتصميم عصري. مصنوع من قطن 100% عالي الجودة. مناسب للإطلالات اليومية العصرية.' },
+    { id:'p2', name:'هودي "Dark Print Edition"', category:'هوديز', price:549, badge:'new',
+      img:'https://images.unsplash.com/photo-1556821840-3a63f15732ce?w=600&q=80',
+      desc:'هودي بتصميم حصري من PRINTOVA. قماش ناعم دافئ مثالي للشتاء. بجيب كانغارو وهود قابل للتعديل.' },
+    { id:'p3', name:'تي شيرت "Fingerprint Series"', category:'تي شيرت', price:249, badge:'',
+      img:'https://images.unsplash.com/photo-1503341504253-dff4815485f1?w=600&q=80',
+      desc:'تي شيرت مستوحى من هوية PRINTOVA. طباعة بصمة الأصابع بألوان زاهية على خامة قطنية فاخرة.' },
+    { id:'p4', name:'سويت شيرت "Classic Crew"', category:'هوديز', price:399, badge:'sale',
+      img:'https://images.unsplash.com/photo-1584813470613-5b1c1cad3d69?w=600&q=80',
+      desc:'سويت شيرت كلاسيك بتصميم أنيق. يناسب جميع المناسبات. متوفر بألوان متعددة.' },
+    { id:'p5', name:'تي شيرت "Street Art Vol.2"', category:'تي شيرت', price:279, badge:'',
+      img:'https://images.unsplash.com/photo-1529374255404-311a2a4f1fd9?w=600&q=80',
+      desc:'تي شيرت بتصميم فن الشارع من الإصدار الثاني من مجموعة PRINTOVA الحصرية.' },
+    { id:'p6', name:'هودي "Oversized Comfort"', category:'هوديز', price:599, badge:'new',
+      img:'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80',
+      desc:'هودي أوفرسايز للراحة القصوى. قماش فليس ناعم من الداخل. تصميم عصري مريح ليومك.' },
+  ];
+  renderHomeProducts();
+  renderAllProducts();
+}
+
+// ─── RENDER PRODUCT CARD ───
+function productCard(p, showQuick=true) {
+  return `
+  <div class="product-card" onclick="openProduct('${p.id}')">
+    <div class="product-img-wrap">
+      <img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.src='https://via.placeholder.com/400x400/f5f5f5/ccc?text=PRINTOVA'">
+      ${p.badge ? `<span class="product-badge badge-${p.badge}">${p.badge==='new'?'جديد':'خصم'}</span>` : ''}
+      <button class="wish-btn" onclick="event.stopPropagation();toast('تمت الإضافة للمفضلة ❤️')">♡</button>
+      ${showQuick ? `<button class="product-quick-add" onclick="event.stopPropagation();addToCart('${p.id}')">🛒 أضف للسلة</button>` : ''}
+    </div>
+    <div class="product-info">
+      <div class="product-category">${p.category}</div>
+      <div class="product-name">${p.name}</div>
+      <div class="product-price-row">
+        <div class="product-price">${p.price}<span class="currency"> ج.م</span></div>
+        <div class="product-rating">★★★★★</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderHomeProducts() {
+  const grid = document.getElementById('home-products-grid');
+  if (!grid) return;
+  const featured = products.slice(0, 4);
+  grid.innerHTML = featured.map(p => productCard(p)).join('');
+}
+
+function renderAllProducts() {
+  const grid = document.getElementById('all-products-grid');
+  const none = document.getElementById('no-products');
+  if (!grid) return;
+  const filtered = activeFilter === 'all' ? products : products.filter(p => p.category === activeFilter);
+  if (filtered.length === 0) { grid.innerHTML=''; none.classList.remove('hidden'); }
+  else { none.classList.add('hidden'); grid.innerHTML = filtered.map(p => productCard(p)).join(''); }
+}
+
+function filterProducts(cat, btn) {
+  activeFilter = cat;
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  renderAllProducts();
+}
+
+function filterAndGo(cat) {
+  activeFilter = cat;
+  showPage('products');
+  setTimeout(() => {
+    document.querySelectorAll('.filter-tab').forEach(t => {
+      t.classList.toggle('active', t.textContent.trim() === cat || (cat==='all' && t.textContent==='الكل'));
+    });
+    renderAllProducts();
+  }, 50);
+}
+
+// ─── PRODUCT DETAIL ───
+function openProduct(id) {
+  currentProduct = products.find(p => p.id === id);
+  if (!currentProduct) return;
+  currentQty = 1;
+
+  document.getElementById('main-product-img').src = currentProduct.img;
+  document.getElementById('detail-name').textContent = currentProduct.name;
+  document.getElementById('detail-cat').textContent = currentProduct.category;
+  document.getElementById('detail-price').innerHTML = `${currentProduct.price} <small>ج.م</small>`;
+  document.getElementById('detail-desc').textContent = currentProduct.desc;
+  document.getElementById('qty-display').textContent = '1';
+
+  const thumbRow = document.getElementById('thumb-row');
+  thumbRow.innerHTML = `<img class="thumb active" src="${currentProduct.img}" alt="" onclick="document.getElementById('main-product-img').src=this.src;document.querySelectorAll('.thumb').forEach(t=>t.classList.remove('active'));this.classList.add('active')">`;
+
+  showPage('product-detail');
+}
+
+function changeQty(d) {
+  currentQty = Math.max(1, currentQty + d);
+  document.getElementById('qty-display').textContent = currentQty;
+}
+
+function selectSize(btn) {
+  document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentSize = btn.textContent;
+}
+
+function selectColor(el) {
+  document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  currentColor = el.style.background;
+}
+
+// ─── CART ───
+function addToCart(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  const existing = cart.find(c => c.id === id && c.size === 'M');
+  if (existing) existing.qty++;
+  else cart.push({ id, name: p.name, price: p.price, img: p.img, size:'M', color:'أسود', qty:1 });
+  saveCart();
+  toast(`تمت الإضافة: ${p.name} 🛒`);
+}
+
+function addCurrentToCart() {
+  if (!currentProduct) return;
+  const existing = cart.find(c => c.id === currentProduct.id && c.size === currentSize);
+  if (existing) existing.qty += currentQty;
+  else cart.push({
+    id: currentProduct.id, name: currentProduct.name,
+    price: currentProduct.price, img: currentProduct.img,
+    size: currentSize, color: 'أسود', qty: currentQty
+  });
+  saveCart();
+  toast(`تمت الإضافة للسلة! 🛒`);
+}
+
+function removeFromCart(idx) {
+  cart.splice(idx, 1);
+  saveCart();
+  renderCart();
+}
+
+function changeCartQty(idx, d) {
+  cart[idx].qty = Math.max(1, cart[idx].qty + d);
+  saveCart();
+  renderCart();
+}
+
+function saveCart() {
+  localStorage.setItem('printova_cart', JSON.stringify(cart));
+  document.getElementById('cart-count').textContent = cart.reduce((s,c) => s+c.qty, 0);
+}
+
+function renderCart() {
+  const container = document.getElementById('cart-items-container');
+  const empty = document.getElementById('cart-empty-state');
+  if (cart.length === 0) {
+    empty.classList.remove('hidden'); container.classList.add('hidden');
+  } else {
+    empty.classList.add('hidden'); container.classList.remove('hidden');
+    container.innerHTML = cart.map((item, i) => `
+    <div class="cart-item">
+      <img class="cart-item-img" src="${item.img}" alt="${item.name}" onerror="this.src='https://via.placeholder.com/88x88/f5f5f5/ccc?text=P'">
+      <div class="cart-item-info">
+        <div class="cart-item-name">${item.name}</div>
+        <div class="cart-item-variant">مقاس: ${item.size}</div>
+        <div class="cart-item-actions">
+          <div class="qty-control">
+            <button class="qty-btn" onclick="changeCartQty(${i},-1)">−</button>
+            <span class="qty-num">${item.qty}</span>
+            <button class="qty-btn" onclick="changeCartQty(${i},1)">+</button>
+          </div>
+          <button class="remove-btn" onclick="removeFromCart(${i})" title="حذف">🗑️</button>
+        </div>
+      </div>
+      <div class="cart-item-price">${(item.price*item.qty).toLocaleString()} ج.م</div>
+    </div>`).join('');
+  }
+  updateCartTotals();
+}
+
+function updateCartTotals() {
+  const subtotal = cart.reduce((s,c) => s + c.price*c.qty, 0);
+  const shipping = cart.length > 0 ? (subtotal >= 500 ? 0 : SHIPPING) : 0;
+  const total = subtotal + shipping - discount;
+  document.getElementById('subtotal').textContent = subtotal.toLocaleString() + ' ج.م';
+  document.getElementById('shipping-cost').textContent = shipping === 0 ? 'مجاني 🎉' : shipping + ' ج.م';
+  document.getElementById('discount-val').textContent = discount > 0 ? `-${discount} ج.م` : '0 ج.م';
+  document.getElementById('total-price').textContent = Math.max(0,total).toLocaleString() + ' ج.م';
+}
+
+function applyCoupon() {
+  const code = document.getElementById('coupon-input').value.trim().toUpperCase();
+  const coupons = { 'PRINTOVA10': 10, 'WELCOME20': 20, 'SAVE50': 50 };
+  if (coupons[code]) {
+    const subtotal = cart.reduce((s,c) => s + c.price*c.qty, 0);
+    discount = Math.round(subtotal * coupons[code] / 100);
+    toast(`تم تطبيق خصم ${coupons[code]}% ✓`);
+    updateCartTotals();
+  } else toast('كود الخصم غير صحيح', 'error');
+}
+
+function selectPayment(label) {
+  document.querySelectorAll('.payment-opt').forEach(l => l.classList.remove('selected'));
+  label.classList.add('selected');
+}
+
+async function placeOrder() {
+  if (cart.length === 0) { toast('السلة فاضية!','error'); return; }
+  const name = document.getElementById('checkout-name').value.trim();
+  const phone = document.getElementById('checkout-phone').value.trim();
+  const address = document.getElementById('checkout-address').value.trim();
+  const city = document.getElementById('checkout-city').value;
+  if (!name||!phone||!address||!city) { toast('من فضلك اكمل بيانات التوصيل','error'); return; }
+  const payment = document.querySelector('.payment-opt.selected input')?.value || 'cash';
+  const subtotal = cart.reduce((s,c) => s+c.price*c.qty, 0);
+  const shipping = subtotal >= 500 ? 0 : SHIPPING;
+  const total = subtotal + shipping - discount;
+  const orderNum = 'PRN-' + Date.now().toString().slice(-6);
+  const orderData = {
+    orderNum, name, phone, address, city, payment,
+    items: cart, subtotal, shipping, discount, total,
+    status: 'pending', createdAt: serverTimestamp()
+  };
+  try {
+    await addDoc(collection(db, 'orders'), orderData);
+  } catch(e) { console.warn('Firebase order save failed, continuing locally'); }
+  cart = []; saveCart(); discount = 0;
+  document.getElementById('order-number').textContent = orderNum;
+  document.getElementById('success-modal').classList.add('open');
+  renderCart();
+}
+
+// ─── CUSTOM ORDER ───
+async function submitCustomOrder(e) {
+  e.preventDefault();
+  const data = {
+    name: document.getElementById('custom-name').value,
+    phone: document.getElementById('custom-phone').value,
+    email: document.getElementById('custom-email').value,
+    product: document.getElementById('custom-product').value,
+    size: document.getElementById('custom-size').value,
+    qty: document.getElementById('custom-qty').value,
+    designUrl: document.getElementById('custom-design-url').value,
+    desc: document.getElementById('custom-desc').value,
+    status: 'pending', createdAt: serverTimestamp()
+  };
+  try {
+    await addDoc(collection(db, 'customOrders'), data);
+  } catch(e) { console.warn('Custom order save issue:', e); }
+  toast('تم إرسال طلبك! هنتواصل معك قريباً 🎉');
+  document.getElementById('custom-name').value='';
+  document.getElementById('custom-phone').value='';
+  document.getElementById('custom-desc').value='';
+}
+
+// ─── ADMIN AUTH ───
+async function adminLogin() {
+  const email = document.getElementById('admin-email').value.trim();
+  const pwd = document.getElementById('admin-password').value;
+  if (!email||!pwd) { toast('أدخل البيانات كاملة','error'); return; }
+  try {
+    await signInWithEmailAndPassword(auth, email, pwd);
+    showPage('admin-dashboard');
+    loadAdminData();
+    toast('أهلاً بك في لوحة التحكم ✓');
+  } catch(e) {
+    toast('بيانات الدخول غير صحيحة','error');
+  }
+}
+
+async function adminLogout() {
+  await signOut(auth);
+  showPage('home');
+  toast('تم تسجيل الخروج');
+}
+
+// ─── ADMIN DATA ───
+async function loadAdminData() {
+  await loadProducts();
+  try {
+    const ordSnap = await getDocs(query(collection(db,'orders'), orderBy('createdAt','desc')));
+    orders = ordSnap.docs.map(d => ({ id:d.id, ...d.data() }));
+  } catch(e) { orders=[]; }
+  try {
+    const csSnap = await getDocs(query(collection(db,'customOrders'), orderBy('createdAt','desc')));
+    customOrders = csSnap.docs.map(d => ({ id:d.id, ...d.data() }));
+  } catch(e) { customOrders=[]; }
+  renderAdminStats();
+  renderAdminProducts();
+  renderAdminOrders();
+  renderAdminCustomOrders();
+  renderRecentOrders();
+}
+
+function renderAdminStats() {
+  const revenue = orders.reduce((s,o) => s+(o.total||0), 0);
+  document.getElementById('stat-orders').textContent = orders.length;
+  document.getElementById('stat-products').textContent = products.length;
+  document.getElementById('stat-revenue').textContent = revenue.toLocaleString() + ' ج.م';
+  document.getElementById('stat-custom').textContent = customOrders.length;
+}
+
+function renderRecentOrders() {
+  const tbody = document.getElementById('recent-orders-body');
+  const recent = orders.slice(0, 5);
+  if (recent.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--gray-500);padding:40px;">لا توجد طلبات بعد</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = recent.map(o => `
+    <tr>
+      <td style="font-family:var(--font-en);font-weight:700;color:var(--orange);">${o.orderNum||o.id.slice(-6)}</td>
+      <td>${o.name||'-'}</td>
+      <td style="font-family:var(--font-en);font-weight:700;">${(o.total||0).toLocaleString()} ج.م</td>
+      <td><span class="order-status status-${o.status||'pending'}">${statusLabel(o.status)}</span></td>
+      <td style="font-size:12px;color:var(--gray-500);">${o.createdAt?.toDate ? o.createdAt.toDate().toLocaleDateString('ar-EG') : 'الآن'}</td>
+    </tr>`).join('');
+}
+
+function renderAdminProducts() {
+  const tbody = document.getElementById('admin-products-body');
+  if (!tbody) return;
+  if (products.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--gray-500);">لا توجد منتجات. أضف منتجاً جديداً.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = products.map(p => `
+    <tr>
+      <td><img src="${p.img}" alt="${p.name}" onerror="this.src='https://via.placeholder.com/50x50/f5f5f5/ccc?text=P'"></td>
+      <td style="font-weight:700;">${p.name}</td>
+      <td><span class="tag tag-orange">${p.category}</span></td>
+      <td style="font-family:var(--font-en);font-weight:800;color:var(--orange);">${p.price} ج.م</td>
+      <td style="display:flex;gap:8px;padding:16px 20px;">
+        <button class="btn btn-secondary btn-sm" onclick="editProduct('${p.id}')">✏️ تعديل</button>
+        <button class="btn btn-sm" style="background:rgba(244,67,54,0.1);color:#C62828;" onclick="deleteProduct('${p.id}')">🗑️ حذف</button>
+      </td>
+    </tr>`).join('');
+}
+
+function renderAdminOrders() {
+  const tbody = document.getElementById('admin-orders-body');
+  if (!tbody) return;
+  if (orders.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--gray-500);">لا توجد طلبات بعد</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = orders.map(o => `
+    <tr>
+      <td style="font-family:var(--font-en);font-weight:700;color:var(--orange);">${o.orderNum||o.id.slice(-6)}</td>
+      <td style="font-weight:600;">${o.name||'-'}</td>
+      <td style="font-family:var(--font-en);">${o.phone||'-'}</td>
+      <td style="font-family:var(--font-en);font-weight:800;">${(o.total||0).toLocaleString()} ج.م</td>
+      <td>${paymentLabel(o.payment)}</td>
+      <td><span class="order-status status-${o.status||'pending'}">${statusLabel(o.status)}</span></td>
+      <td>
+        <select class="form-select" style="font-size:12px;padding:6px 10px;width:130px;" onchange="updateOrderStatus('${o.id}',this.value)">
+          <option value="pending" ${o.status==='pending'?'selected':''}>قيد الانتظار</option>
+          <option value="processing" ${o.status==='processing'?'selected':''}>جاري التجهيز</option>
+          <option value="shipped" ${o.status==='shipped'?'selected':''}>تم الشحن</option>
+          <option value="delivered" ${o.status==='delivered'?'selected':''}>تم التسليم</option>
+          <option value="cancelled" ${o.status==='cancelled'?'selected':''}>ملغي</option>
+        </select>
+      </td>
+    </tr>`).join('');
+}
+
+function renderAdminCustomOrders() {
+  const tbody = document.getElementById('admin-custom-orders-body');
+  if (!tbody) return;
+  if (customOrders.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--gray-500);">لا توجد طلبات مخصصة بعد</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = customOrders.map(o => `
+    <tr>
+      <td style="font-weight:700;">${o.name||'-'}</td>
+      <td style="font-family:var(--font-en);">${o.phone||'-'}</td>
+      <td><span class="tag tag-orange">${o.product||'-'}</span></td>
+      <td style="max-width:200px;font-size:13px;color:var(--gray-700);">${(o.desc||'').slice(0,60)}${o.desc?.length>60?'...':''}</td>
+      <td style="font-size:12px;color:var(--gray-500);">${o.createdAt?.toDate ? o.createdAt.toDate().toLocaleDateString('ar-EG') : 'الآن'}</td>
+      <td><span class="order-status status-${o.status||'pending'}">${statusLabel(o.status)}</span></td>
+    </tr>`).join('');
+}
+
+function statusLabel(s) {
+  const map = { pending:'قيد الانتظار', processing:'جاري التجهيز', shipped:'تم الشحن', delivered:'تم التسليم', cancelled:'ملغي' };
+  return map[s] || 'قيد الانتظار';
+}
+
+function paymentLabel(p) {
+  const map = { cash:'💵 كاش', card:'💳 كارت', fawry:'🏪 فوري', instapay:'📱 InstaPay' };
+  return map[p] || p || '-';
+}
+
+// ─── ADMIN PANELS ───
+function showAdminPanel(panel, link) {
+  document.querySelectorAll('.admin-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + panel).classList.add('active');
+  document.querySelectorAll('.admin-nav a').forEach(a => a.classList.remove('active'));
+  if (link) link.classList.add('active');
+}
+
+// ─── PRODUCT CRUD ───
+async function saveProduct() {
+  const name = document.getElementById('pf-name').value.trim();
+  const category = document.getElementById('pf-category').value;
+  const price = parseInt(document.getElementById('pf-price').value);
+  const img = document.getElementById('pf-img').value.trim();
+  const desc = document.getElementById('pf-desc').value.trim();
+  const badge = document.getElementById('pf-badge').value;
+  const editId = document.getElementById('pf-id').value;
+  if (!name||!price||!img) { toast('اكمل الحقول المطلوبة','error'); return; }
+  const data = { name, category, price, img, desc, badge };
+  try {
+    if (editId) {
+      await updateDoc(doc(db,'products',editId), data);
+      toast('تم تحديث المنتج ✓');
+    } else {
+      await addDoc(collection(db,'products'), { ...data, createdAt: serverTimestamp() });
+      toast('تم إضافة المنتج ✓');
+    }
+  } catch(e) {
+    // Offline fallback
+    if (editId) {
+      const idx = products.findIndex(p => p.id === editId);
+      if (idx >= 0) products[idx] = { ...products[idx], ...data };
+    } else {
+      products.push({ id: 'local-' + Date.now(), ...data });
+    }
+    toast(editId ? 'تم التحديث (محلياً) ✓' : 'تمت الإضافة (محلياً) ✓');
+  }
+  await loadProducts();
+  renderAdminProducts();
+  renderAdminStats();
+  clearProductForm();
+  showAdminPanel('products', null);
+}
+
+function clearProductForm() {
+  ['pf-name','pf-price','pf-img','pf-desc','pf-id'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('pf-badge').value='';
+  document.getElementById('product-form-title').textContent='إضافة منتج جديد ➕';
+}
+
+function editProduct(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('edit-id').value = id;
+  document.getElementById('edit-name').value = p.name;
+  document.getElementById('edit-category').value = p.category;
+  document.getElementById('edit-price').value = p.price;
+  document.getElementById('edit-img').value = p.img;
+  document.getElementById('edit-desc').value = p.desc;
+  document.getElementById('edit-modal').classList.add('open');
+}
+
+async function updateProduct() {
+  const id = document.getElementById('edit-id').value;
+  const data = {
+    name: document.getElementById('edit-name').value,
+    category: document.getElementById('edit-category').value,
+    price: parseInt(document.getElementById('edit-price').value),
+    img: document.getElementById('edit-img').value,
+    desc: document.getElementById('edit-desc').value,
+  };
+  try {
+    await updateDoc(doc(db,'products',id), data);
+  } catch(e) {
+    const idx = products.findIndex(p => p.id === id);
+    if (idx >= 0) products[idx] = { ...products[idx], ...data };
+  }
+  await loadProducts();
+  renderAdminProducts();
+  closeModal('edit-modal');
+  toast('تم التحديث ✓');
+}
+
+async function deleteProduct(id) {
+  if (!confirm('هل أنت متأكد من حذف هذا المنتج؟')) return;
+  try {
+    await deleteDoc(doc(db,'products',id));
+  } catch(e) {
+    products = products.filter(p => p.id !== id);
+  }
+  await loadProducts();
+  renderAdminProducts();
+  renderAdminStats();
+  toast('تم حذف المنتج');
+}
+
+async function updateOrderStatus(id, status) {
+  try {
+    await updateDoc(doc(db,'orders',id), { status });
+    const o = orders.find(x => x.id === id);
+    if (o) o.status = status;
+    toast('تم تحديث حالة الطلب ✓');
+  } catch(e) { toast('خطأ في التحديث','error'); }
+}
+
+// ─── INIT ───
+updateCartCount();
+loadProducts();
+
+function updateCartCount() {
+  document.getElementById('cart-count').textContent = cart.reduce((s,c) => s+c.qty, 0);
+}
+</script>
+</body>
+</html>
